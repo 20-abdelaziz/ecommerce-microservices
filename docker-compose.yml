@@ -1,0 +1,58 @@
+services:
+  catalog:
+    image: ecom/catalog:1.0
+    build: ./services/catalog
+    environment:
+      - DB_PATH=/data/catalog.db
+    volumes:
+      - catalog_data:/data
+    ports:
+      - "8001:8000"
+
+  cart:
+    image: ecom/cart:1.0
+    build: ./services/cart
+    environment:
+      - DB_PATH=/data/cart.db
+    volumes:
+      - cart_data:/data
+    ports:
+      - "8002:8000"
+
+  order:
+    image: ecom/order:1.0
+    build: ./services/order
+    environment:
+      - DB_PATH=/data/order.db
+      - CATALOG_URL=http://catalog:8000
+      - CART_URL=http://cart:8000
+    volumes:
+      - order_data:/data
+    ports:
+      - "8003:8000"
+    depends_on:
+      - catalog
+      - cart
+
+  payment:
+    image: ecom/payment:1.0
+    build: ./services/payment
+    environment:
+      - ORDER_URL=http://order:8000
+    ports:
+      - "8004:8000"
+    depends_on:
+      - order
+
+  dashboard:
+    image: ecom/dashboard:1.0
+    build: ./dashboard
+    ports:
+      - "8080:80"
+    depends_on:
+      - order
+
+volumes:
+  catalog_data:
+  cart_data:
+  order_data:

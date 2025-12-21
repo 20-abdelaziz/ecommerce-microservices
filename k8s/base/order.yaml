@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: order }
+  template:
+    metadata:
+      labels: { app: order }
+    spec:
+      containers:
+        - name: order
+          image: ecom/order:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DB_PATH
+              value: /data/order.db
+            - name: CATALOG_URL
+              value: http://catalog:8000
+            - name: CART_URL
+              value: http://cart:8000
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order
+spec:
+  selector: { app: order }
+  ports:
+    - port: 8000
+      targetPort: 8000
